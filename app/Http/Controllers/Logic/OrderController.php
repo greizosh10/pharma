@@ -14,11 +14,16 @@ use App\Notifications\LocationOrderNotification;
 
 class OrderController extends Controller
 {
-    public function checkout(Request $request)
+    public function CheackOut(Request $request)
     {
         $cartItems = Cart::where([
             ['user_id', auth()->user()->id]
         ])->get();
+
+        $cartItem = Cart::where([
+            ['user_id', auth()->user()->id]
+        ])->first();
+
         if ($cartItems->isEmpty()) {
             return response()->json([
                 'message' => 'no item found'
@@ -42,8 +47,8 @@ class OrderController extends Controller
                 'total_amount' => $totalAmount,
                 'products' => $products,
             ]);
-
-            $Warehouse_owner = User::where('id', Depot::where('id', $cartItems['depot_id'])->first())->frist();
+            $dept = Depot::where('id', $cartItem->depot_id)->first();
+            $Warehouse_owner = User::where('id', $dept['user_id'])->first();
             $Warehouse_owner->notify(new NewNotification($order));
             $cartItemDelete = auth()->user()->carts()->delete();
             return response()->json([
@@ -188,7 +193,7 @@ class OrderController extends Controller
         foreach ($orders as $order) {
             $order->products = json_decode($order['products'], true);
         }
-        
+
         return response()->json([
             'orders' => $orders
         ]);

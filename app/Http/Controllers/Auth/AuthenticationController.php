@@ -39,16 +39,12 @@ class AuthenticationController extends Controller
             'email' => ['required', 'string', 'email', 'unique:' . User::class],
             'address' => ['required'],
             'property_name' => ['required'],
-            'type' => ['required'],
+            // 'type' => ['required'],
         ]);
 
         $atter['password'] = Hash::make($atter['password']);
-
-        if ($atter['type'] == 'pharma') {
-            $atter['role'] = 0;
-        } else {
-            $atter['role'] = 1;
-        }
+        $atter['role']=1;
+   
 
         $user = User::create($atter);
         if ($user) {
@@ -65,6 +61,10 @@ class AuthenticationController extends Controller
 
     public function logInPharma(Request $request)
     {
+        $atter = $request->validate([
+            'name' => 'required',
+            'phone_number' => 'required',
+        ]);
         $user = User::where('name', $request->input('name'))
             ->where('phone_number', $request->input('phone_number'))
             ->first();
@@ -100,6 +100,9 @@ class AuthenticationController extends Controller
             'token' => auth()->user()->createToken('secret')->plainTextToken
         ], 200);
     }
+
+
+    
 
     public function logout()
     {

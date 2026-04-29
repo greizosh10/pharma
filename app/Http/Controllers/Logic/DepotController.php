@@ -3,20 +3,24 @@
 namespace App\Http\Controllers\Logic;
 
 use App\Models\Depot;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Arr;
 
 class DepotController extends Controller
 {
     public function index()
     {
-        $categories = Depot::distinct('category')->pluck('category');
+        // $categories = Depot::distinct('category')->pluck('category');
+        $categories = Category::all();
         return response()->json(array('depots' => $categories));
     }
 
     public function getDepotByCategpry($category)
     {
-        $depots = Depot::where('category', $category)->get();
+        // $depots = Depot::where('category', $category)->get();
+        $depots = Depot::where('category_id', $category)->get();
         return response()->json(array('depots' => $depots));
     }
 
@@ -32,8 +36,16 @@ class DepotController extends Controller
             'price' => ['required'],
         ]);
 
-        $depot = Depot::create($atter);
-
+        $cat = Category::where('category', $atter['category'])->first();
+        if (!$cat) {
+            $c = Category::create(['Category' => $atter['category']]);
+            $atter['category_id'] = $c['id'];
+        } else {
+            $atter['category_id'] = $cat['id'];
+        }
+        $newAtter = Arr::except($atter, ['category']);
+        $newAtter['user_id'] = auth()->user()->id;
+        $depot = Depot::create($newAtter);
         return response()->json(array('depot' => $depot));
     }
 

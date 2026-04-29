@@ -6,7 +6,9 @@ use App\Http\Controllers\Logic\CartController;
 use App\Http\Controllers\Logic\DepotController;
 use App\Http\Controllers\Logic\OrderController;
 use App\Http\Controllers\Logic\SearchController;
+use App\Http\Controllers\Logic\FavoriteControllers;
 use App\Http\Controllers\Auth\AuthenticationController;
+use App\Http\Controllers\Logic\NotificationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -41,39 +43,17 @@ Route::middleware(['auth:sanctum'])->group(function () {
     //this is for delete one item from cart
     Route::post("Depot/deleteOneItemFromCart", [CartController::class, 'deleteOneItemFromCart']);
 
-
-
-    /////////////////////this is the depots section
+    //this is the depots section
     Route::get("Depot/getCategory", [DepotController::class, 'index']);
+    //this is for the med by the category
     Route::get("Depot/getCategory/{category}", [DepotController::class, 'getDepotByCategpry']);
-    Route::post("Depot/create", [DepotController::class, 'addDepot']);
-    Route::post("Depot/update/{id}", [DepotController::class, 'updateDepot']);
-    Route::post("Depot/delete/{id}", [DepotController::class, 'deleteDepot']);
-
-
-
-    //this is for the admin to change the order situation
-    Route::post("Depot/order/edit/{order_id}", [OrderController::class, 'updateOrder']);
-
-    Route::post("Depot/order/paid/{order_id}", [OrderController::class, 'PaidOrder']);
-
-    //this is for show product
-    Route::get("Depot/getSippedOrder", [OrderController::class, 'getShippedOrder']);
-    Route::get("Depot/getArrivedOrder", [OrderController::class, 'getArrivedOrder']);
-    Route::get("Depot/getInStockOrder", [OrderController::class, 'getInStockOrder']);
-    Route::get("Depot/allOrder", [OrderController::class, 'getAlOrder']);
-
-    //this is for accept order
-    Route::post('Depot/AcceptOrder/{id}', [OrderController::class, 'AcceptOrder']);
-    //this is for reject order
-    Route::post('Depot/RejectOrder/{id}', [OrderController::class, 'RejectOrder']);
-
 
     //this is for make the check out
     Route::post("Depot/checkOut", [OrderController::class, 'CheackOut']);
     //this is for show my previous order
     Route::get("Depot/getMyorder", [OrderController::class, 'getAuthOrder']);
     //this is for getProduct Stutas
+    //notice here the stutas are ['accepted', 'pending', 'rejected']
     Route::get("Depot/getProductByHereStutas/{stutas}", [OrderController::class, 'getOrderWithStutas']);
 
 
@@ -81,15 +61,37 @@ Route::middleware(['auth:sanctum'])->group(function () {
     ////////////////////
 
     //this is for make product fav
-    Route::post("category/section/MakeFavproduct/{product_id}", [FavoriteController::class, 'makeOrDeleteFavorites']);
+    Route::post("category/section/MakeFavproduct/{product_id}", [FavoriteControllers::class, 'makeOrDeleteFavorites']);
     //this is for get my fav product
-    Route::get("category/section/getFavproduct", [FavoriteController::class, 'getFavProduct']);
-
-
+    Route::get("category/section/getFavproduct", [FavoriteControllers::class, 'getFavProduct']);
 
     Route::get("sreach/{req}", [SearchController::class, 'index']);
 
     Route::get('getNotifications', [NotificationController::class, 'getNotifications']);
     Route::post('markAsRead/{id}', [NotificationController::class, 'markNotificationsAsRead']);
     Route::post('deleteNotification/{id}', [NotificationController::class, 'deleteNotification']);
+
+    Route::middleware(['Depoit'])->group(function () {
+        Route::post("Depot/create", [DepotController::class, 'addDepot']);
+
+        // Route::post("Depot/update/{id}", [DepotController::class, 'updateDepot']);
+
+        Route::post("Depot/delete/{id}", [DepotController::class, 'deleteDepot']);
+
+        //this is for the admin to change the order situation
+        Route::post("Depot/order/edit/{order_id}", [OrderController::class, 'updateOrder']);
+        //this for change the order if it paid or not
+        Route::post("Depot/order/paid/{order_id}", [OrderController::class, 'PaidOrder']);
+
+        //this is for show product
+        Route::get("Depot/getSippedOrder", [OrderController::class, 'getShippedOrder']);
+        Route::get("Depot/getArrivedOrder", [OrderController::class, 'getArrivedOrder']);
+        Route::get("Depot/getInStockOrder", [OrderController::class, 'getInStockOrder']);
+        Route::get("Depot/allOrder", [OrderController::class, 'getAlOrder']);
+
+        //this is for accept order
+        Route::post('Depot/AcceptOrder/{id}', [OrderController::class, 'AcceptOrder']);
+        //this is for reject order
+        Route::post('Depot/RejectOrder/{id}', [OrderController::class, 'RejectOrder']);
+    });
 });

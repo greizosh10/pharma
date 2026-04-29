@@ -57,9 +57,14 @@ class User extends Authenticatable
         return $this->hasMany(Order::class);
     }
 
+    public function Depot()
+    {
+        return $this->hasMany(Depot::class);
+    }
+
     public function favorites()
     {
-        return $this->belongsToMany(Depot::class, 'favoraits', 'user_id', 'depot_id');
+        return $this->belongsToMany(Depot::class, 'favorites', 'user_id', 'depot_id');
     }
 
     public function carts()

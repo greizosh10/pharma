@@ -10,7 +10,8 @@ class SearchController extends Controller
 {
     public function index($req)
     {
-        $products = Depot::where('name', 'like', '%' . $req . '%')
+        $products = Depot::where('scientific_name', 'like', '%' . $req . '%')
+            ->orWhere('trade_name', 'like', '%' . $req . '%')
             ->orWhere('category', 'like', '%' . $req . '%')
             ->select('*')
             ->get();

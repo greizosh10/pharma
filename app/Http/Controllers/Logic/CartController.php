@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Logic;
 
 use App\Models\Cart;
 use App\Models\Depot;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 
@@ -12,29 +13,37 @@ class CartController extends Controller
     public function index()
     {
         cart::where([
-            'user_id'=>auth()->user()->id
+            'user_id' => auth()->user()->id
         ])->get();
         return response()->json([
             'data' => auth()->user()->carts()->get(),
         ]);
     }
 
-    public function addItem(Request $request)
+    public function addItemToCart(Request $request)
     {
         $validatedData = $request->validate([
             'quantity' => 'required|integer',
             'depot_id' => 'required',
         ]);
-        $depot = Depot::where('id', $validatedData['depot_id'])->frist();
-
+        $depot = Depot::where('id', $validatedData['depot_id'])->first();
+        $cat = Category::where('id', $depot['category_id'])->first();
+        // dd($depot);
+        if (!$depot) {
+            return response()->json([
+                'message' => 'nothing to show',
+            ]);
+        }
         if ($depot['quantity'] < $validatedData['quantity']) {
             return response()->json(['error' => 'Product quantity exceeds the available limit.'], 400);
         }
+
         $existingCartItem = Cart::where([
             ['depot_id', $validatedData['depot_id']],
             ['name', $depot['name']],
             ['user_id', auth()->user()->id],
         ])->first();
+
         if ($existingCartItem) {
 
             $existingCartItem->quantity += $validatedData['quantity'];
@@ -53,11 +62,12 @@ class CartController extends Controller
         $newCart = Cart::create([
             'user_id' => auth()->user()->id,
             'depot_id' => $validatedData['depot_id'],
-            'name' => $depot['name'],
-            'quntity' => $depot['quntity'],
+            'name' => $depot['scientific_name'],
+            'quntity' => $depot['quantity'],
             'price' => $depot['price'],
-            'category' => $depot['category'],
+            'category' => $cat['Category'],
         ]);
+        // dd("");
 
         $depot->quantity = $depot->quantity - $validatedData['quantity'];
         $depot->save();

@@ -43,7 +43,7 @@ class FavoriteControllers extends Controller
     public function getFavProduct()
     {
         $user = User::where('id', auth()->user()->id)->first();
-        $products = $user->favorites()->select('depots.id', 'depots.name', 'depots.price', 'depots.quantity', 'depots.trade_name', 'depots.scientific_name', 'depots.manufacturer')->get();
+        $products = $user->favorites()->select('depots.id','depots.price', 'depots.quantity', 'depots.trade_name', 'depots.scientific_name', 'depots.manufacturer')->get();
 
         return response()->json([
             'message' => $products,

@@ -12,6 +12,6 @@ class Favorite extends Model
 
     public function depots()
     {
-        return $this->belongsToMany(Depot::class, 'favoraits', 'user_id', 'depot_id');
+        return $this->belongsToMany(Depot::class, 'favorites', 'user_id', 'depot_id');
     }
 }

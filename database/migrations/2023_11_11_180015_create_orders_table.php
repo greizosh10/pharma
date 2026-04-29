@@ -17,13 +17,12 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id');
             $table->id();
             $table->string('name');
-            $table->string('email');
             $table->string('phone_number');
             $table->string('shipping_address');
             $table->string('total_amount');
             $table->enum('status', ['accepted', 'pending', 'rejected'])->default('pending');
             $table->enum('location', ['Arrived', 'Shipped', 'In Stock'])->default('In Stock');
-            $table->enum('payment_status', ['unpaid', 'paid'])->default('In Stock');
+            $table->enum('payment_status', ['unpaid', 'paid'])->default('unpaid');
             $table->json('products');
             $table->timestamps();
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
